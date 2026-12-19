@@ -1,0 +1,156 @@
+.home-about > summary {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  #inicio .hero-sticky {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(142px, 1fr) auto;
+    gap: 6px;
+    min-height: 530px;
+    height: max(530px, calc(100svh - 72px));
+    padding: clamp(22px, 5.5svh, 52px) 6% 20px;
+  }
+
+  .js #inicio.scroll-scene {
+    height: max(900px, 163svh);
+  }
+
+  .static-motion #inicio.scroll-scene {
+    height: auto;
+  }
+
+  #inicio .hero-copy > .eyebrow,
+  #inicio .hero-copy > p,
+  #inicio .scene-bottom > span {
+    display: none;
+  }
+
+  #inicio .hero-copy h1 {
+    margin: 0;
+    font-size: clamp(32px, 8.5vw, 55px);
+    line-height: 1.04;
+    letter-spacing: -.035em;
+  }
+
+  #inicio .service-heading {
+    margin-bottom: 15px;
+    color: var(--gold);
+    font-size: .875rem;
+    letter-spacing: .025em;
+  }
+
+  #inicio .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin-top: 22px;
+  }
+
+  #inicio .actions .button {
+    font-size: .875rem;
+    padding: 12px 16px;
+  }
+
+  #inicio .actions .outline {
+    border: 0;
+    padding-inline: 0;
+    background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  #inicio .visual {
+    inset: auto;
+    width: min(112%, 580px);
+    height: 100%;
+    max-width: none;
+    justify-self: center;
+    min-height: 0;
+    opacity: .7;
+    mask-image: radial-gradient(ellipse at center, #000 51%, transparent 78%);
+  }
+
+  #inicio .visual video,
+  #inicio .visual .poster {
+    inset: 0;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  #inicio .scene-bottom {
+    margin-bottom: 44px;
+    min-height: 44px;
+  }
+
+  #inicio .motion-toggle {
+    min-height: 44px;
+    font-size: .75rem;
+  }
+
+  /* All three shortcuts already appear in the header or hero on phones.
+     Keep the original destinations available when an old anchor is followed. */
+  #servicos:not(:target),
+  .destinations:not(:has(:target)) {
+    display: none;
+  }
+
+  #projetos .portfolio-copy > .eyebrow,
+  #projetos .portfolio-copy > p,
+  #projetos .portfolio-copy > .button,
+  #projetos .portfolio-caption > p {
+    display: none;
+  }
+
+  #projetos {
+    gap: 18px;
+    padding-block: 38px;
+  }
+
+  #projetos .portfolio-copy h2 {
+    font-size: clamp(30px, 7.5vw, 42px);
+    margin: 0 0 15px;
+  }
+
+  #projetos .portfolio-copy h2 br {
+    display: none;
+  }
+
+  #projetos .portfolio-copy h2 em::before {
+    content: ' ';
+  }
+
+  #projetos .portfolio-caption {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  #projetos .portfolio-caption h3 {
+    font-size: 1.125rem;
+    margin: 5px 0 0;
+  }
+
+  #projetos .project-controls {
+    padding-right: 0;
+  }
+
+  #projetos .project-controls button {
+    min-height: 44px;
+  }
+
+  .home-about > summary {
+    display: list-item;
+    padding: 20px 6%;
+    border-block: 1px solid #343027;
+    font-size: 1rem;
+    color: var(--gold);
+    cursor: pointer;
+  }
+
+  .home-about > summary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -5px;
+  }
+}
