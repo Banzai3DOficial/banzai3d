@@ -37,22 +37,60 @@
    over=focus=null;
    if(manual)setPause(true);
    cards.forEach((card,i)=>{
-     const pos=(i-current+n+1)%n-1;
+     const mid=Math.floor(n/2);
+     const pos=(i-current+n+mid)%n-mid;
+     const side=Math.max(-2,Math.min(2,pos));
      resetTilt(card);
-     const wrap=Math.abs(+card.dataset.pos-pos)>1;
-     card.dataset.pos=pos;
-     card.tabIndex=compact.matches && pos!==0?-1:0;
+     card.dataset.pos=side;
+     const inactive=Math.abs(pos)>1 || (compact.matches && pos!==0);
+     card.tabIndex=inactive?-1:0;
+     card.setAttribute('aria-hidden',String(inactive));
      dots[i].setAttribute('aria-pressed',String(i===current));
-     if(wrap && !reduce.matches && !document.body.classList.contains('pausado')){
-       card.getAnimations().filter(a=>a.playState==='running').forEach(a=>a.cancel());
-       card.animate([{transform:'translateX('+(-pos*105)+'%) scale(.95)',opacity:1},
-          {transform:'translateX('+(-pos*146)+'%) scale(.87)',opacity:0,offset:.33},
-          {transform:'translateX('+(pos*146)+'%) scale(.87)',opacity:0,offset:.4},
-          {opacity:1}],{duration:695,easing:'ease-in-out'});
-     }
+     if(Math.abs(pos)<=2 && (inView || manual)) loadCover(card);
    });
+   pick('.indice').textContent=String(current+1).padStart(2,'0')+' / '+n;
    highlight();
  }
+ function loadCover(card){
+   const cover=card.querySelector('image[data-src]');
+   if(!cover)return;
+   cover.setAttribute('href',cover.dataset.src);
+   cover.removeAttribute('data-src');
+ }
+ const near=new IntersectionObserver(([e])=>{
+   if(!e.isIntersecting)return;
+   near.disconnect();
+   for(let j=-2;j<=2;j++) loadCover(cards[(current+j+n)%n]);
+ },{rootMargin:'250px'});
+ near.observe(windowEl);
+ const figure=modal.querySelector('figure'), controls=figure.querySelector('figcaption');
+ const [previous,next]=controls.querySelectorAll('button');
+ let photos=[],index=0,swipe=null;
+ function showPhoto(offset){
+   index=(index+photos.length+offset)%photos.length;
+   const [src,alt,ratio]=photos[index];
+   const poster=ratio==='arte';
+   modal.classList.toggle('arte',poster);
+   if(ratio)modal.style.setProperty('--ratio',poster?1.25:ratio);
+   image.src=src;image.alt=alt;
+   controls.querySelector('span').textContent=(index+1)+' / '+photos.length;
+ }
+ previous.onclick=()=>showPhoto(-1);
+ next.onclick=()=>showPhoto(1);
+ modal.addEventListener('keydown',e=>{
+   if(photos.length<2||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+   e.preventDefault();showPhoto(e.key==='ArrowRight'?1:-1);
+ });
+ figure.addEventListener('touchstart',e=>{
+   swipe=e.touches.length===1 && !e.target.closest('button')?e.touches[0]:null;
+ },{passive:true});
+ figure.addEventListener('touchcancel',()=>{swipe=null});
+ figure.addEventListener('touchend',e=>{
+   if(!swipe||photos.length<2)return;
+   const point=e.changedTouches[0],dx=point.clientX-swipe.clientX,dy=point.clientY-swipe.clientY;
+   swipe=null;
+   if(Math.abs(dx)>38 && Math.abs(dx)>1.3*Math.abs(dy))showPhoto(dx<0?1:-1);
+ },{passive:true});
  function setPause(value){
    paused=value;
    const title=value?'Reproduzir galeria':'Pausar galeria';
@@ -87,9 +125,15 @@
      e.preventDefault();
      if(performance.now()<block)return;
      if(compact.matches && i!==current){go(i,true);return}
-     image.src=card.href;image.alt=card.dataset.name+' — apresentação original da BANZAI 3D';
+     photos=card.dataset.fotos?JSON.parse(card.dataset.fotos):[[card.href,card.dataset.name+' — apresentação original da BANZAI 3D']];
+     modal.classList.toggle('album',!!card.dataset.fotos);
+     const view=card.querySelector('svg.recorte image');
+     const ratio=Number(view.getAttribute('width'))/Number(view.getAttribute('height'));
+     modal.style.setProperty('--ratio',ratio);
+     controls.hidden=photos.length<2;
+     index=0;showPhoto(0);
      pick('#nome-ampliado').textContent=card.dataset.name;
-     modal.showModal();schedule();
+     modal.showModal();modal.scrollTop=0;schedule();
    });
  });
  close.onclick=()=>modal.close();
@@ -98,7 +142,7 @@
    const box=modal.getBoundingClientRect();
    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)modal.close();
  });
- modal.onclose=()=>{over=null;highlight()};
+ modal.onclose=()=>{over=null;swipe=null;image.removeAttribute('src');highlight()};
  area.addEventListener('keydown',e=>{
    if(modal.open||!['ArrowRight','ArrowLeft'].includes(e.key))return;
    e.preventDefault();
